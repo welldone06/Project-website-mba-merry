@@ -8,7 +8,7 @@
 <body>
 
 <header class="navbar">
-  <div class="logo">MyGallery</div>
+  <div class="logo">Art Exhibition</div>
   <nav>
     <a href="index.html">Beranda</a>
     <a href="exhibition.html">Exhibition</a>
@@ -17,11 +17,80 @@
   </nav>
 </header>
 
+<!-- Judul -->
 <div class="container">
   <h2>Exhibition – Galeri Karya</h2>
-  <div class="gallery" id="galleryDisplay"></div>
 </div>
 
-<script src="js/script.js"></script>
+<!-- GALERI -->
+<div class="container">
+  <div class="gallery" id="gallery"></div>
+</div>
+
+<!-- MODAL KONFIRMASI HAPUS -->
+<div class="confirm-overlay" id="confirmBox">
+  <div class="confirm-card">
+    <h3>Hapus Karya?</h3>
+    <p>Foto yang dihapus tidak dapat dikembalikan.</p>
+    <div class="confirm-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">Batal</button>
+      <button class="btn-delete" onclick="confirmDelete()">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let galleryData = JSON.parse(localStorage.getItem("gallery")) || [];
+const gallery = document.getElementById("gallery");
+let deleteIndex = null;
+
+function renderGallery() {
+  gallery.innerHTML = "";
+
+  if (galleryData.length === 0) {
+    gallery.innerHTML = "<p style='opacity:.6'>Belum ada karya yang diupload.</p>";
+    return;
+  }
+
+  galleryData.forEach((img, index) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "gallery-item";
+
+    const image = document.createElement("img");
+    image.src = img;
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "delete-btn";
+    delBtn.innerText = "Hapus";
+    delBtn.onclick = () => showConfirm(index);
+
+    wrapper.appendChild(image);
+    wrapper.appendChild(delBtn);
+    gallery.appendChild(wrapper);
+  });
+}
+
+function showConfirm(index) {
+  deleteIndex = index;
+  document.getElementById("confirmBox").classList.add("show");
+}
+
+function closeConfirm() {
+  deleteIndex = null;
+  document.getElementById("confirmBox").classList.remove("show");
+}
+
+function confirmDelete() {
+  if (deleteIndex !== null) {
+    galleryData.splice(deleteIndex, 1);
+    localStorage.setItem("gallery", JSON.stringify(galleryData));
+    renderGallery();
+    closeConfirm();
+  }
+}
+
+renderGallery();
+</script>
+
 </body>
 </html>
